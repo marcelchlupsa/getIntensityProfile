@@ -23,7 +23,7 @@ d = get(1);
 assert(height(d.info)==10 && height(stats)==1330);
 % The first frame has a distinct readout pedestal. Use its weight in the
 % target acquisition, and estimate the other frames from dark frames 2:10.
-fid = fopen(names(1),'r','ieee-le');
+fid = fopen(fullfile('ge5',names(1)),'r','ieee-le');
 fseek(fid,8192,'bof');
 first = fread(fid,[2048 2048],'uint16=>single')';
 fclose(fid);

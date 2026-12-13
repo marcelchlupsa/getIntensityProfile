@@ -2,8 +2,8 @@ function stats = readGe5Scans(cache)
 % Stream the local GE5 variant. The padded header ends at byte 8192,
 % even when EDF_HeaderSize reports the unpadded length (8130).
 if ~isfolder(cache), mkdir(cache); end
-files = dir('*.edf.ge5');
-assert(~isempty(files),'No .edf.ge5 files in the working folder.');
+files = dir(fullfile('ge5','*.edf.ge5'));
+assert(~isempty(files),'No scans in ge5/. Run python restore_ge5.py first.');
 stats = table;
 for i = 1:numel(files)
     file = files(i);
@@ -26,7 +26,7 @@ writetable(stats,fullfile(cache,'frames.csv'));
 end
 
 function [avg,peak,info] = readStack(file)
-fid = fopen(file.name,'r','ieee-le');
+fid = fopen(fullfile(file.folder,file.name),'r','ieee-le');
 assert(fid>=0,'Cannot open %s',file.name);
 guard = onCleanup(@() fclose(fid));
 header = fread(fid,8192,'*char')';

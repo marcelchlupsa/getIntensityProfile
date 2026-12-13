@@ -6,12 +6,14 @@ import numpy as np
 
 
 def restore(root):
-    folder = root / "raw_npz"
+    folder = root / "npz"
+    originals = root / "ge5"
+    originals.mkdir(exist_ok=True)
     for line in (folder / "SHA256SUMS").read_text(encoding="ascii").splitlines():
         expected, name = line.split()
         if Path(name).name != name or not name.endswith(".edf.ge5"):
             raise ValueError(name)
-        path = root / name
+        path = originals / name
         digest = sha256()
         if path.exists():
             with path.open("rb") as src:

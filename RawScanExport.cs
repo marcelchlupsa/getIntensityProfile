@@ -67,9 +67,9 @@ public static class RawScanExport {
         return hash+"  "+name;
     }
     public static void Run(string root) {
-        string dest=Path.Combine(root,"raw_npz");
+        string dest=Path.Combine(root,"npz");
         Directory.CreateDirectory(dest);
-        string[] files = Directory.GetFiles(root,"*.edf.ge5");
+        string[] files = Directory.GetFiles(Path.Combine(root,"ge5"),"*.edf.ge5");
         if(files.Length==0) throw new FileNotFoundException("No raw scans");
         Array.Sort(files);
         string[] lines = new string[files.Length];

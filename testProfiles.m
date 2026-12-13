@@ -69,7 +69,7 @@ end
 % Re-read a full scan independently. Verify frame order, orientation, dark
 % subtraction and radial sums for all measured bins directly from raw counts.
 file = 'dark_after_000103.edf.ge5';
-fid = fopen(file,'r','ieee-le');
+fid = fopen(fullfile('ge5',file),'r','ieee-le');
 fseek(fid,8192,'bof');
 bins = 1+round(c.radius(c.mask));
 total = zeros(max(bins),1);

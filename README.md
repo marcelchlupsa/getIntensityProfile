@@ -4,17 +4,17 @@ Open [the scan overview](results/overview.png), [individual PNG and CSV profiles
 
 ## Raw detector scans
 
-The 34 archives under `raw_npz/` contain the original uncorrected detector data. Each has an 8192-byte `uint8` array named `header` and a little-endian `uint16` array named `frames` in (omega frame, row, column) order. Scan 93 has 10 frames and the other scans have 40. These arrays include all pixels before masking, centering or dark subtraction.
+The 34 archives under `npz/` contain the original uncorrected detector data. They use Git LFS and total 4.33 GiB. After cloning, run `git lfs pull` if only pointers are present. Each archive has an 8192-byte `uint8` array named `header` and a little-endian `uint16` array named `frames` in (omega frame, row, column) order. Scan 93 has 10 frames and the other scans have 40. These arrays include all pixels before masking, centering or dark subtraction.
 
 ```python
 import numpy as np
 
-with np.load("raw_npz/dark_after_000094.edf.ge5.npz") as scan:
+with np.load("npz/dark_after_000094.edf.ge5.npz") as scan:
     frames = scan["frames"]
     print(frames.shape, frames.dtype)
 ```
 
-For the MATLAB workflow, run `python restore_ge5.py` with NumPy installed. It checks the SHA-256 hashes in `raw_npz/SHA256SUMS` and reconstructs missing GE5s in the project root. Existing GE5 files are verified and left untouched. A complete reconstruction needs about 10.4 GiB of free space.
+For the MATLAB workflow, run `python restore_ge5.py` with NumPy installed. It checks the SHA-256 hashes in `npz/SHA256SUMS` and reconstructs missing GE5s in the local, Git-ignored `ge5/` folder. Existing GE5 files are verified and left untouched. A complete reconstruction needs about 10.4 GiB of free space.
 
 To regenerate the archives from the original GE5 files, run the following in Windows PowerShell from the project root. The exporter verifies every archive against the corresponding original, including any archives already present.
 

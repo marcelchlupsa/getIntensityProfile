@@ -1,3 +1,4 @@
 # Local detector originals are reconstructed from verified raw archives.
 /*.edf.ge5
-/raw_npz/*.partial
+/ge5/
+/npz/*.partial
