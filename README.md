@@ -1,5 +1,50 @@
 # GE5 radial intensity profiles
 
+## Plot an intensity profile from one NPZ
+
+Choose one scan from [the corrected profiles](results/profiles/python_outputs/). Each file already contains a radial profile averaged over 40 omega frames. **Pair `radius_px` with `net_mean_ADU` at the same array indices** to reproduce the main trace in the MATLAB plots. Use `pixels > 0` to select measured bins. The dark subtraction and pixel normalization are already included.
+
+Run this example from the repository root with Python and NumPy. Change `scan` to select another file. Scan 93 is the dark reference and has no corrected archive. Scan 95 is a diagnostic with no detected rings.
+
+```python
+from pathlib import Path
+import numpy as np
+
+scan = 94
+folder = Path("results/profiles/python_outputs")
+with np.load(folder / f"dark_after_{scan:06d}.edf.ge5.npz", allow_pickle=False) as data:
+    valid = (data["pixels"] > 0) & np.isfinite(data["net_mean_ADU"])
+    radius = data["radius_px"][valid]
+    intensity = data["net_mean_ADU"][valid]
+    flagged = data["pixelsAtCeiling"][valid] > 0
+```
+
+To draw the profile with Matplotlib, run the next block in the same session. Orange markers identify bins where at least one pixel reached the detector ceiling. These bins may underestimate the intensity.
+
+```python
+import matplotlib.pyplot as plt
+
+plt.plot(radius, intensity, linewidth=1)
+plt.scatter(radius[flagged], intensity[flagged], s=12, color="tab:orange")
+plt.xlabel("Corrected radius (pixels)")
+plt.ylabel("Dark-subtracted mean (ADU per pixel per frame)")
+plt.title(f"Scan {scan:06d}")
+plt.show()
+```
+
+### Choose the axes
+
+| What you want | Array to use |
+|---|---|
+| Horizontal axis | `radius_px` (pixels), `radius_mm` (mm), `twoTheta_nominal_deg` (2θ in degrees), or `q_nominal_invA` (q in Å⁻¹) |
+| Mean intensity | `net_mean_ADU` for the corrected profile or `raw_mean_ADU` to inspect the signal before dark subtraction |
+| Total dark-subtracted counts in each bin | `net_sum_ADU_per_frame` averaged over the frames or `net_sum_ADU_all_frames` summed over all 40 frames |
+| Coverage and clipping | `pixels` counts contributing pixels. `pixelsAtCeiling` counts those that reached the ceiling in at least one frame. |
+
+All ten arrays have 1,465 entries. Apply the same mask to both axes and update the plot labels if you switch arrays. For example, use `q = data["q_nominal_invA"][valid]` inside the `with` block for an intensity versus q plot. The mean is useful for comparing rings because the number of measured pixels changes with radius. Keep negative corrected intensities. Empty bins have NaN intensities.
+
+The [inspection notebook](results/profiles/python_outputs/inspect_profiles.ipynb) lists the variables in every profile and loads a selected scan into the workspace. The identically named files in [the raw scan folder](npz/) contain detector frames. To build a profile from those files, restore the scans and follow the MATLAB workflow below. It uses scan 93 for the dark correction and the detector mask and geometry to group pixels by radius.
+
 Open [the scan overview](results/overview.png), [individual PNG and CSV profiles](results/profiles/), [the (200) comparison](results/compare_200.png) or [the geometry check](results/geometry_check.png). The original detector files are read-only inputs.
 
 ## Raw detector scans
@@ -41,18 +86,7 @@ colorbar
 
 The default run fits distance from scan 94 and writes to `results`. To override the distance, call `runProfiles(distance_mm, energy_keV, "newResults")` with a positive distance and a separate output folder. Pass `[]` for the distance to repeat the fit at a different energy. Use the same output folder argument for tests, NPZs and GIFs. A run replaces generated files of the same name in that folder. The scripts target these scans and this detector orientation. The scan IDs, peak windows, initial center, fit subset and mask need review before use with other data.
 
-## Load corrected profiles in Python
-
-Run `exportProfilesNpz` in MATLAB after regenerating the CSVs to refresh [the NPZ files](results/profiles/python_outputs/). Use `exportProfilesNpz("newResults")` for a different output folder. Each archive holds the ten CSV columns as named one-dimensional arrays, including NaNs for unmeasured intensities. Scan 93 is the dark reference and has no corrected profile. Scan 95 is included as a diagnostic.
-
-```python
-import numpy as np
-
-with np.load("results/profiles/python_outputs/dark_after_000103.edf.ge5.npz") as data:
-    valid = data["pixels"] > 0
-    q = data["q_nominal_invA"][valid]
-    intensity = data["net_mean_ADU"][valid]
-```
+Run `exportProfilesNpz` after regenerating the CSVs to refresh the corrected NPZ files. Use `exportProfilesNpz("newResults")` for a different output folder.
 
 ## What was fitted
 
