@@ -1,0 +1,27 @@
+function inspectRings
+get=@(i)load(sprintf('cache/dark_after_%06d.edf.ge5.mat',i),'avg');
+d=get(95);
+t=(0.5:3599.5)*2*pi/3600;
+r=(200:.5:1350)';
+for i=[103 110 125 126 100 94]
+    a=get(i);
+    img=double(a.avg-d.avg);
+    z=interp2(img,1029+r*cos(t),993+r*sin(t));
+    z=reshape(mean(reshape(z,numel(r),50,72),2,'omitnan'),numel(r),[]);
+    p=mean(z,2,'omitnan');
+    h=p-movmedian(p,41);
+    indices=find(islocalmax(h,'MinSeparation',14)&h>max(h)*.006);
+    fprintf('scan %d\n',i);
+    phi=(.5:71.5)'*2*pi/72;
+    M=[ones(72,1) cos(phi) sin(phi) cos(2*phi) sin(2*phi)];
+    for k=indices'
+        ii=max(k-12,1):min(k+12,numel(r));
+        [v,j]=max(z(ii,:));
+        valid=isfinite(v') & j'>1 & j'<length(ii) & v'-min(z(ii,:))'>.12*h(k);
+        if nnz(valid)<10, continue;end
+        q=r(ii(j(valid)));
+        b=M(valid,:)\q;
+        fprintf('%7.1f %6.1f %2d  c %6.2f %6.2f  2x %6.2f %6.2f  err %4.2f\n',b(1),h(k),nnz(valid),b(2:5),std(q-M(valid,:)*b));
+    end
+end
+end
